@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SonosCast</string>
+    <string name="explainer">Plays this phone\'s sound on your Sonos over Wi-Fi. A few seconds of delay is normal.</string>
+    <string name="status_starting">Connecting to %1$s…</string>
+    <string name="status_casting">Casting to %1$s</string>
+    <string name="status_reconnecting">Reconnecting to %1$s…</string>
+    <string name="notification_text">Phone audio is playing on Sonos</string>
+    <string name="notification_ended">Casting stopped</string>
+    <string name="action_stop">Stop</string>
+    <string name="channel_casting">Casting</string>
+    <string name="channel_alerts">Casting problems</string>
+    <string name="tile_label">SonosCast</string>
+    <string name="tile_off">Off</string>
+    <string name="tile_starting">Connecting…</string>
+    <string name="tile_reconnecting">Reconnecting…</string>
+</resources>
