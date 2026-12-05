@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import android.net.wifi.WifiManager
+import com.maxkendall.freecast.sonos.LanAddress
 import com.maxkendall.freecast.sonos.SonosClient
 import com.maxkendall.freecast.sonos.Speaker
 import com.maxkendall.freecast.sonos.SpeakerResolver
@@ -27,7 +28,7 @@ class SpeakerRepository(
     private val network: NetworkMonitor,
     private val prefs: Prefs,
 ) {
-    private val _speakers = MutableStateFlow(prefs.cachedSpeakers)
+    private val _speakers = MutableStateFlow(prefs.cachedSpeakers.filter { LanAddress.isLocal(it.coordinatorHost) })
     val speakers: StateFlow<List<Speaker>> = _speakers
 
     private val _scanning = MutableStateFlow(false)
@@ -35,9 +36,14 @@ class SpeakerRepository(
 
     private val mutex = Mutex()
 
-    /** A control client whose requests are pinned to the given Wi-Fi network. */
+    /**
+     * A control client whose requests are pinned to the given Wi-Fi network. This is the only
+     * place control connections are opened, and it refuses anything that is not a private or
+     * link-local address, so the app cannot be pointed at a host on the internet.
+     */
     fun clientFor(host: String, link: WifiLink? = network.wifi.value): SonosClient {
         val transport = UrlConnectionTransport(open = { url ->
+            if (!LanAddress.isLocal(url.host)) throw IOException("${url.host} is not a local network address")
             link?.network?.openConnection(url) ?: url.openConnection()
         })
         return SonosClient(transport, host, DiagLog::log)
@@ -99,12 +105,16 @@ class SpeakerRepository(
         }
         hosts += prefs.manualHosts
         hosts += _speakers.value.map { it.coordinatorHost }
+        hosts.retainAll { host ->
+            LanAddress.isLocal(host).also { if (!it) DiagLog.log("Ignoring $host: not a local network address") }
+        }
         if (hosts.isEmpty()) return emptyList()
         return SpeakerResolver({ clientFor(it, link) }, DiagLog::log).resolve(hosts)
     }
 
     /** Adds a player by address. Returns its room name, or throws if it does not answer like a Sonos. */
     suspend fun addManualHost(host: String): String {
+        if (!LanAddress.isLocal(host)) throw IOException("Not a local network address")
         val info = withContext(Dispatchers.IO) { clientFor(host).deviceInfo() }
             ?: throw IOException("Not a Sonos speaker")
         prefs.manualHosts = prefs.manualHosts + host

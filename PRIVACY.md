@@ -59,11 +59,14 @@ you paste it somewhere yourself.
 Freecast communicates only with devices on your local network:
 
 - it searches your Wi-Fi network for speakers (SSDP and mDNS discovery);
-- it sends control commands (play, stop, volume) to speakers it found there, or at an address
-  you entered yourself;
+- it sends control commands (play, stop, volume) to speakers it found there, or at a local
+  address you entered yourself;
 - the speaker you selected fetches the audio stream from your phone.
 
-The app does not contact any server operated by me or by anyone else. The speaker receives the
+The app enforces this: it only connects to private and link-local network addresses
+(10.x.x.x, 172.16–31.x.x, 192.168.x.x and 169.254.x.x) and refuses any other address, whether
+typed in or reported by a device on the network. It does not contact any server operated by
+me or by anyone else. The speaker receives the
 stream address and the title "Freecast (phone audio)" so that it can play the stream. How your
 speaker and its manufacturer handle information is covered by the manufacturer's own privacy
 policy, which I do not control.

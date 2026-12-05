@@ -87,11 +87,12 @@ data class Speaker(
     val isGroup: Boolean get() = memberIds.size > 1
 
     companion object {
-        /** Converts topology into cast targets, sorted by name. Groups that cannot play are dropped. */
+        /** Converts topology into cast targets, sorted by name. Groups that cannot play, or whose
+         * coordinator is not at a local network address, are dropped. */
         fun fromGroups(groups: List<ZoneGroup>, models: Map<String, String?> = emptyMap()): List<Speaker> =
             groups.mapNotNull { group ->
                 val coordinator = group.coordinator ?: return@mapNotNull null
-                val host = coordinator.host ?: return@mapNotNull null
+                val host = coordinator.host?.takeIf(LanAddress::isLocal) ?: return@mapNotNull null
                 if (coordinator.isBridge) return@mapNotNull null
                 val visible = group.members.filter { !it.invisible && !it.isBridge }
                 if (visible.isEmpty()) return@mapNotNull null

@@ -10,6 +10,7 @@ import com.maxkendall.freecast.audio.formatFor
 import com.maxkendall.freecast.cast.CastService
 import com.maxkendall.freecast.cast.CastState
 import com.maxkendall.freecast.cast.CastStatus
+import com.maxkendall.freecast.sonos.LanAddress
 import com.maxkendall.freecast.sonos.Speaker
 import com.maxkendall.freecast.util.DiagLog
 import kotlinx.coroutines.Dispatchers
@@ -140,8 +141,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addSpeakerByAddress(input: String) {
         val host = input.trim()
-        if (!IPV4.matches(host)) {
+        if (LanAddress.parseIpv4(host) == null) {
             showMessage("Enter an IP address like 192.168.1.50.")
+            return
+        }
+        if (!LanAddress.isLocal(host)) {
+            showMessage(NOT_LOCAL_MESSAGE)
             return
         }
         viewModelScope.launch {
@@ -235,6 +240,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     companion object {
         private const val VOLUME_POLL_MS = 3000L
         private const val VOLUME_DEBOUNCE_MS = 120L
-        private val IPV4 = Regex("""^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$""")
+        const val NOT_LOCAL_MESSAGE =
+            "Freecast only connects to speakers on your local network. " +
+                "Use the speaker's local address, like 192.168.1.50 or 10.0.0.20."
     }
 }

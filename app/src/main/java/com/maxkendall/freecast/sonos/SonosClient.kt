@@ -149,7 +149,9 @@ class SpeakerResolver(private val clientFor: (String) -> SonosClient, private va
      * (very large systems disable it), every reachable host is listed as its own target.
      */
     fun resolve(hosts: Collection<String>): List<Speaker> {
-        val distinct = hosts.filter { it.isNotBlank() }.distinct()
+        val distinct = hosts.filter { it.isNotBlank() }.distinct().filter { host ->
+            LanAddress.isLocal(host).also { if (!it) log("Ignoring $host: not a local network address") }
+        }
         for (host in distinct) {
             val groups = try {
                 clientFor(host).zoneGroups()
@@ -158,6 +160,7 @@ class SpeakerResolver(private val clientFor: (String) -> SonosClient, private va
                 continue
             }
             val speakers = Speaker.fromGroups(groups, emptyMap())
+            // (fromGroups drops any room whose advertised address is not on the local network.)
             if (speakers.isEmpty()) continue
             val models = HashMap<String, String?>()
             for (speaker in speakers) {
