@@ -1,17 +1,17 @@
-# Freecast
+# Speakercast
 
 Play **whatever your Android phone is playing** on a Sonos speaker, over Wi-Fi.
 Free, open source, no account, no ads, no tracking.
 
-> Freecast is an independent app and is not affiliated with, endorsed by, or sponsored by
+> Speakercast is an independent app and is not affiliated with, endorsed by, or sponsored by
 > Sonos, Inc. Sonos is a trademark of Sonos, Inc.
 
 | | |
 |---|---|
-| Package | `com.maxkendall.freecast` |
+| Package | `com.maxkendall.speakercast` |
 | Min Android | 10 (API 29), the first version with playback capture |
 | Target / compile SDK | 36 |
-| Privacy policy | [PRIVACY.md](PRIVACY.md) · <https://freecast.maxkendall.com/privacy> |
+| Privacy policy | [PRIVACY.md](PRIVACY.md) · <https://speakercast.maxkendall.com/privacy> |
 
 ## Features
 
@@ -76,7 +76,7 @@ Things to know:
 Source layout:
 
 ```
-app/src/main/java/com/maxkendall/freecast/
+app/src/main/java/com/maxkendall/speakercast/
   audio/    FLAC encoder, WAV, ADTS, stream formats, silence keep-alive      (pure Kotlin)
   stream/   ring buffer, HTTP request parser, streaming HTTP server          (pure Kotlin)
   sonos/    SOAP, DIDL, SSDP, device description, topology, control client   (pure Kotlin)
@@ -110,7 +110,7 @@ properties file from **outside** the repo, by default
 location with:
 
 ```bash
-./gradlew bundleRelease -Pfreecast.keystoreProperties=/absolute/path/to/file.properties
+./gradlew bundleRelease -Pspeakercast.keystoreProperties=/absolute/path/to/file.properties
 ```
 
 Format of the file (placeholder values):
@@ -138,13 +138,13 @@ state, using Roborazzi on Robolectric (no device needed):
 ./gradlew storeScreenshots      # 1080x2400 PNGs -> ../freecast-store/screenshots/
 ```
 
-Use `-Pfreecast.storeDir=/path` for another destination. These tests live in
+Use `-Pspeakercast.storeDir=/path` for another destination. These tests live in
 `app/src/test/.../screenshots/` and are skipped by the normal `testDebugUnitTest` run.
 
 ## Testing without a speaker
 
 `tools/fake_sonos.py` is a small stand-in for a speaker (Python 3, no dependencies). It
-answers the control calls Freecast makes and, on `Play`, pulls the stream like a speaker
+answers the control calls Speakercast makes and, on `Play`, pulls the stream like a speaker
 would and writes it to a file. It does not answer discovery, so add it by address.
 
 On a LAN, run it on a computer on the same Wi-Fi, then in the app use ⋮ → *Add speaker by IP…*
@@ -168,7 +168,7 @@ No account, no ads, no analytics, no data collection. See [PRIVACY.md](PRIVACY.m
 
 ## Disclaimer
 
-Freecast is an independent app and is not affiliated with, endorsed by, or sponsored by
+Speakercast is an independent app and is not affiliated with, endorsed by, or sponsored by
 Sonos, Inc. Sonos is a trademark of Sonos, Inc.
 
 ## License

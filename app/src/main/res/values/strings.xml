@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Freecast</string>
+    <string name="app_name">Speakercast</string>
     <string name="explainer">Plays this phone\'s sound on your Sonos speaker over Wi-Fi. A few seconds of delay is normal.</string>
     <string name="status_starting">Connecting to %1$s…</string>
     <string name="status_casting">Casting to %1$s</string>
@@ -10,12 +10,12 @@
     <string name="action_stop">Stop</string>
     <string name="channel_casting">Casting</string>
     <string name="channel_alerts">Casting problems</string>
-    <string name="tile_label">Freecast</string>
+    <string name="tile_label">Speakercast</string>
     <string name="disclosure_title">Before you cast</string>
-    <string name="disclosure_body">Freecast captures audio played by other apps on this phone and streams it only to the speaker you pick on your local Wi-Fi. Nothing is recorded, saved, or sent to the internet.</string>
+    <string name="disclosure_body">Speakercast captures audio played by other apps on this phone and streams it only to the speaker you pick on your local Wi-Fi. Nothing is recorded, saved, or sent to the internet.</string>
     <string name="disclosure_next">Android will now ask for permission to capture audio. The microphone and the screen are not used.</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_disclaimer">Freecast is an independent app and is not affiliated with, endorsed by, or sponsored by Sonos, Inc. Sonos is a trademark of Sonos, Inc.</string>
+    <string name="about_disclaimer">Speakercast is an independent app and is not affiliated with, endorsed by, or sponsored by Sonos, Inc. Sonos is a trademark of Sonos, Inc.</string>
     <string name="about_free">Free, no ads, no tracking.</string>
     <string name="about_privacy">Privacy policy</string>
     <string name="about_source">Source code</string>

@@ -7,9 +7,9 @@ plugins {
 }
 
 // Release signing material lives OUTSIDE the repository. Override the location with
-// -Pfreecast.keystoreProperties=/path/to/file.properties if needed.
+// -Pspeakercast.keystoreProperties=/path/to/file.properties if needed.
 val keystorePropsFile = file(
-    (findProperty("freecast.keystoreProperties") as String?)
+    (findProperty("speakercast.keystoreProperties") as String?)
         ?: "${rootDir.parentFile}/sonos-cast-keys/freecast-upload.properties"
 )
 
@@ -17,19 +17,19 @@ val keystorePropsFile = file(
 // only run for `./gradlew storeScreenshots`; the normal unit-test run skips them.
 val screenshotRun = gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "storeScreenshots" }
 val screenshotBuildDir = layout.buildDirectory.dir("outputs/store-screenshots")
-val storeDir = file((findProperty("freecast.storeDir") as String?) ?: "${rootDir.parentFile}/freecast-store")
+val storeDir = file((findProperty("speakercast.storeDir") as String?) ?: "${rootDir.parentFile}/freecast-store")
 
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.isFile) keystorePropsFile.inputStream().use { load(it) }
 }
 
 android {
-    namespace = "com.maxkendall.freecast"
+    namespace = "com.maxkendall.speakercast"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.maxkendall.freecast"
+        applicationId = "com.maxkendall.speakercast"
         minSdk = 29
         targetSdk = 36
         versionCode = 1
@@ -72,12 +72,12 @@ android {
         unitTests.isIncludeAndroidResources = true // Robolectric (screenshot tests)
         unitTests.all { test ->
             if (screenshotRun) {
-                test.filter.includeTestsMatching("com.maxkendall.freecast.screenshots.*")
+                test.filter.includeTestsMatching("com.maxkendall.speakercast.screenshots.*")
                 test.systemProperty("roborazzi.test.record", "true")
-                test.systemProperty("freecast.screenshotDir", screenshotBuildDir.get().asFile.absolutePath)
+                test.systemProperty("speakercast.screenshotDir", screenshotBuildDir.get().asFile.absolutePath)
                 test.outputs.upToDateWhen { false }
             } else {
-                test.exclude("com/maxkendall/freecast/screenshots/**")
+                test.exclude("com/maxkendall/speakercast/screenshots/**")
             }
         }
     }
@@ -114,7 +114,7 @@ dependencies {
 }
 
 // Renders the Play Store screenshots and copies them to ../freecast-store/screenshots
-// (override the destination with -Pfreecast.storeDir=/path).
+// (override the destination with -Pspeakercast.storeDir=/path).
 tasks.register<Copy>("storeScreenshots") {
     group = "verification"
     description = "Renders the Play Store phone screenshots with Roborazzi."
