@@ -135,7 +135,7 @@ The Play Store phone screenshots are rendered from the real `MainScreen` composa
 state, using Roborazzi on Robolectric (no device needed):
 
 ```bash
-./gradlew storeScreenshots      # 1080x2400 PNGs -> ../freecast-store/screenshots/
+./gradlew storeScreenshots      # 1080x2400 PNGs -> ../speakercast-store/screenshots/
 ```
 
 Use `-Pspeakercast.storeDir=/path` for another destination. These tests live in

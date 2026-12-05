@@ -17,7 +17,7 @@ val keystorePropsFile = file(
 // only run for `./gradlew storeScreenshots`; the normal unit-test run skips them.
 val screenshotRun = gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "storeScreenshots" }
 val screenshotBuildDir = layout.buildDirectory.dir("outputs/store-screenshots")
-val storeDir = file((findProperty("speakercast.storeDir") as String?) ?: "${rootDir.parentFile}/freecast-store")
+val storeDir = file((findProperty("speakercast.storeDir") as String?) ?: "${rootDir.parentFile}/speakercast-store")
 
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.isFile) keystorePropsFile.inputStream().use { load(it) }
@@ -113,7 +113,7 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
 
-// Renders the Play Store screenshots and copies them to ../freecast-store/screenshots
+// Renders the Play Store screenshots and copies them to ../speakercast-store/screenshots
 // (override the destination with -Pspeakercast.storeDir=/path).
 tasks.register<Copy>("storeScreenshots") {
     group = "verification"
