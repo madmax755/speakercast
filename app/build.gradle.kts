@@ -7,11 +7,18 @@ plugins {
 }
 
 // Release signing material lives OUTSIDE the repository. Override the location with
-// -Pfreecast.keystoreProperties=/path/to/keystore.properties if needed.
+// -Pfreecast.keystoreProperties=/path/to/file.properties if needed.
 val keystorePropsFile = file(
     (findProperty("freecast.keystoreProperties") as String?)
-        ?: "${rootDir.parentFile}/sonos-cast-keys/keystore.properties"
+        ?: "${rootDir.parentFile}/sonos-cast-keys/freecast-upload.properties"
 )
+
+// Play Store screenshots are rendered by Roborazzi tests (app/src/test/.../screenshots). They
+// only run for `./gradlew storeScreenshots`; the normal unit-test run skips them.
+val screenshotRun = gradle.startParameter.taskNames.any { it.substringAfterLast(':') == "storeScreenshots" }
+val screenshotBuildDir = layout.buildDirectory.dir("outputs/store-screenshots")
+val storeDir = file((findProperty("freecast.storeDir") as String?) ?: "${rootDir.parentFile}/freecast-store")
+
 val keystoreProps = Properties().apply {
     if (keystorePropsFile.isFile) keystorePropsFile.inputStream().use { load(it) }
 }
@@ -62,6 +69,17 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true // Robolectric (screenshot tests)
+        unitTests.all { test ->
+            if (screenshotRun) {
+                test.filter.includeTestsMatching("com.maxkendall.freecast.screenshots.*")
+                test.systemProperty("roborazzi.test.record", "true")
+                test.systemProperty("freecast.screenshotDir", screenshotBuildDir.get().asFile.absolutePath)
+                test.outputs.upToDateWhen { false }
+            } else {
+                test.exclude("com/maxkendall/freecast/screenshots/**")
+            }
+        }
     }
     lint {
         checkReleaseBuilds = false
@@ -87,4 +105,21 @@ dependencies {
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
+
+    // Screenshot tests only (never packaged in the release app).
+    testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation("io.github.takahirom.roborazzi:roborazzi:1.50.0")
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
+
+// Renders the Play Store screenshots and copies them to ../freecast-store/screenshots
+// (override the destination with -Pfreecast.storeDir=/path).
+tasks.register<Copy>("storeScreenshots") {
+    group = "verification"
+    description = "Renders the Play Store phone screenshots with Roborazzi."
+    dependsOn("testDebugUnitTest")
+    from(screenshotBuildDir)
+    include("*.png")
+    into(File(storeDir, "screenshots"))
 }

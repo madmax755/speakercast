@@ -36,6 +36,8 @@ Things to know:
   subscription apps and phone calls stay silent on the speaker.
 - **Consent every time.** Android asks for capture consent on every start; an app cannot
   avoid that.
+- Local network only: speakers must be at a private or link-local IPv4 address (10.x,
+  172.16–31.x, 192.168.x, 169.254.x). Anything else is refused.
 - IPv4 Wi-Fi only, one target (one speaker or group) at a time. Phone and speaker must be
   able to reach each other directly (no guest network / client isolation).
 
@@ -103,12 +105,12 @@ Requirements:
 ### Release signing
 
 Signing material is never stored in the repository. The release build reads a
-`keystore.properties` file from **outside** the repo, by default
-`../sonos-cast-keys/keystore.properties` relative to the repository root. Use another
+properties file from **outside** the repo, by default
+`../sonos-cast-keys/freecast-upload.properties` relative to the repository root. Use another
 location with:
 
 ```bash
-./gradlew bundleRelease -Pfreecast.keystoreProperties=/absolute/path/to/keystore.properties
+./gradlew bundleRelease -Pfreecast.keystoreProperties=/absolute/path/to/file.properties
 ```
 
 Format of the file (placeholder values):
@@ -121,10 +123,23 @@ keyPassword=YOUR_KEY_PASSWORD
 ```
 
 If the file is missing, the release bundle/APK is still built but left unsigned.
-`*.jks`, `*.keystore` and `keystore.properties` are git-ignored as a safety net. Keep the
+`*.jks`, `*.keystore`, `keystore.properties` and `*-upload.properties` are git-ignored as a
+safety net. Keep the
 keystore safe: updates must be signed with the same key.
 
 The release build is minified with R8; `app/proguard-rules.pro` only keeps line numbers.
+
+## Store screenshots
+
+The Play Store phone screenshots are rendered from the real `MainScreen` composables with fake
+state, using Roborazzi on Robolectric (no device needed):
+
+```bash
+./gradlew storeScreenshots      # 1080x2400 PNGs -> ../freecast-store/screenshots/
+```
+
+Use `-Pfreecast.storeDir=/path` for another destination. These tests live in
+`app/src/test/.../screenshots/` and are skipped by the normal `testDebugUnitTest` run.
 
 ## Testing without a speaker
 

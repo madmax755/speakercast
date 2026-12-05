@@ -30,10 +30,10 @@ private val DarkColors = darkColorScheme(
 )
 
 @Composable
-fun FreecastTheme(content: @Composable () -> Unit) {
+fun FreecastTheme(dynamicColor: Boolean = true, content: @Composable () -> Unit) {
     val dark = isSystemInDarkTheme()
     val colors = when {
-        Build.VERSION.SDK_INT >= 31 -> {
+        dynamicColor && Build.VERSION.SDK_INT >= 31 -> {
             val context = LocalContext.current
             if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
