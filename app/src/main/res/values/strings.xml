@@ -1,16 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">SonosCast</string>
-    <string name="explainer">Plays this phone\'s sound on your Sonos over Wi-Fi. A few seconds of delay is normal.</string>
+    <string name="app_name">Freecast</string>
+    <string name="explainer">Plays this phone\'s sound on your Sonos speaker over Wi-Fi. A few seconds of delay is normal.</string>
     <string name="status_starting">Connecting to %1$s…</string>
     <string name="status_casting">Casting to %1$s</string>
     <string name="status_reconnecting">Reconnecting to %1$s…</string>
-    <string name="notification_text">Phone audio is playing on Sonos</string>
+    <string name="notification_text">Sharing this phone\'s audio with your speaker. Tap Stop to end.</string>
     <string name="notification_ended">Casting stopped</string>
     <string name="action_stop">Stop</string>
     <string name="channel_casting">Casting</string>
     <string name="channel_alerts">Casting problems</string>
-    <string name="tile_label">SonosCast</string>
+    <string name="tile_label">Freecast</string>
+    <string name="disclosure_title">Before you cast</string>
+    <string name="disclosure_body">Freecast captures audio played by other apps on this phone and streams it only to the speaker you pick on your local Wi-Fi. Nothing is recorded, saved, or sent to the internet.</string>
+    <string name="disclosure_next">Android will now ask for permission to capture audio. The microphone and the screen are not used.</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_disclaimer">Freecast is an independent app and is not affiliated with, endorsed by, or sponsored by Sonos, Inc. Sonos is a trademark of Sonos, Inc.</string>
+    <string name="about_free">Free, no ads, no tracking.</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_source">Source code</string>
     <string name="tile_off">Off</string>
     <string name="tile_starting">Connecting…</string>
     <string name="tile_reconnecting">Reconnecting…</string>

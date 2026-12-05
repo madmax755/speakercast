@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Cleartext HTTP is required: Sonos speakers expose their local control API only over plain
+  HTTP (port 1400) on the LAN. Their addresses are private IPs handed out by the user's router,
+  which cannot be enumerated here (domain-config matches host names, not IP ranges), so
+  cleartext is permitted in the base config. The app makes no requests to internet hosts.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

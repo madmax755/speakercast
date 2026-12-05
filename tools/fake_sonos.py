@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A minimal fake Sonos player for exercising SonosCast without real hardware.
+"""A minimal fake Sonos player for exercising Freecast without real hardware.
 
 It implements just enough of the Sonos local UPnP API (port 1400) for the app to discover it
 by IP address, start a cast, poll its state and change its volume. When told to Play it pulls

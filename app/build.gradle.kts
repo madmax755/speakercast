@@ -7,9 +7,9 @@ plugins {
 }
 
 // Release signing material lives OUTSIDE the repository. Override the location with
-// -Psonoscast.keystoreProperties=/path/to/keystore.properties if needed.
+// -Pfreecast.keystoreProperties=/path/to/keystore.properties if needed.
 val keystorePropsFile = file(
-    (findProperty("sonoscast.keystoreProperties") as String?)
+    (findProperty("freecast.keystoreProperties") as String?)
         ?: "${rootDir.parentFile}/sonos-cast-keys/keystore.properties"
 )
 val keystoreProps = Properties().apply {
@@ -17,12 +17,12 @@ val keystoreProps = Properties().apply {
 }
 
 android {
-    namespace = "com.sonoscast.app"
+    namespace = "com.maxkendall.freecast"
     compileSdk = 36
     buildToolsVersion = "36.0.0"
 
     defaultConfig {
-        applicationId = "com.sonoscast.app"
+        applicationId = "com.maxkendall.freecast"
         minSdk = 29
         targetSdk = 36
         versionCode = 1
