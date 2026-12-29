@@ -1,0 +1,4 @@
+First public release.
+- Cast audio from other apps to a Sonos speaker or group over Wi-Fi.
+- Lossless FLAC by default, with AAC 320 kbps and WAV modes.
+- Quick Settings tile and background playback with the screen off.

@@ -1,0 +1,35 @@
+Speakercast plays whatever your Android phone is playing on your Sonos speaker, over your home Wi-Fi. It is completely free: no ads, no subscription, no account, no tracking.
+
+Want to hear a podcast app, YouTube, a browser tab, an audiobook app, a game or any music app on your Sonos, even when that app has no Sonos support of its own? Open Speakercast, pick your speaker, tap Cast, and your phone's sound comes out of your Sonos a few seconds later.
+
+WHY SPEAKERCAST
+• Free forever. No ads, no in-app purchases, no premium tier, no trial.
+• Private. No account and no sign-in. No analytics or tracking. Audio goes straight from your phone to your speaker on your local network and is never recorded, saved or sent to the internet.
+• Lossless sound. Streams bit-perfect FLAC by default, with a "Compatible" AAC 320 kbps mode for older setups.
+• Simple. One screen: choose a speaker, press the big Cast button, set the volume.
+• Reliable. Keeps playing with the screen off, reconnects after Wi-Fi blips, and stops cleanly when you pick something else in the Sonos app.
+• Handy controls. A Quick Settings tile and a notification with a Stop button.
+• Open source. The full source code is public on GitHub.
+
+WORKS WITH
+Sonos speakers and soundbars on the same Wi-Fi network as your phone. Speakers are found automatically, or you can add one by its IP address.
+
+HOW IT WORKS
+Android 10 and later let an app capture the audio other apps play (with your permission each time). Speakercast encodes that audio and serves it from your phone to the speaker you choose, using the speaker's standard local network interface. Android shows its own "start casting" consent every time you start; Speakercast uses audio only and never reads your screen.
+
+GOOD TO KNOW
+• A delay of a few seconds is normal, so it suits music, podcasts and radio rather than lip-synced video.
+• Some apps block audio capture (often for copyright or privacy reasons); their sound can't be cast.
+• Phone calls and the microphone are never captured.
+• Requires Android 10 or newer and a Sonos speaker on the same Wi-Fi.
+
+PERMISSIONS, IN PLAIN WORDS
+• Record audio: Android requires this for any audio capture, including capturing app playback. The microphone is never used.
+• Notifications: shows the "casting" notification with its Stop button.
+• Wi-Fi and network access: to find your speaker and stream to it on your local network.
+
+Speakercast is an independent app and is not affiliated with, endorsed by, or sponsored by Sonos, Inc. Sonos is a trademark of Sonos, Inc.
+
+Privacy policy: https://speakercast.maxkendall.com/privacy
+Source code: https://github.com/madmax755/speakercast
+Questions or problems: max@maxkendall.com
