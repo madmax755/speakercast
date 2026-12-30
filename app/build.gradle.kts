@@ -71,7 +71,9 @@ android {
     }
     testOptions {
         unitTests.isReturnDefaultValues = true
-        unitTests.isIncludeAndroidResources = true // Robolectric (screenshot tests)
+        // Robolectric screenshot tests need Android resources. The normal JVM
+        // unit-test run does not, and skipping them avoids resource-merge work.
+        unitTests.isIncludeAndroidResources = screenshotRun
         unitTests.all { test ->
             if (screenshotRun) {
                 test.filter.includeTestsMatching("com.maxkendall.speakercast.screenshots.*")
