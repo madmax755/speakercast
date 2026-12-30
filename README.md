@@ -54,7 +54,7 @@ Requirements:
 - `local.properties` with `sdk.dir=/path/to/Android/Sdk`, or `ANDROID_HOME`
 
 ```bash
-./gradlew test              # JVM unit tests, no device needed
+./gradlew :core:test        # JVM unit tests, no device or Android SDK needed
 ./gradlew assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew bundleRelease     # app/build/outputs/bundle/release/app-release.aab
 ```
@@ -105,10 +105,12 @@ Native Android, Kotlin, and Jetpack Compose (Material 3). No third-party audio o
 - **Control.** Speakers are driven through their local UPnP API (HTTP on port 1400). Traffic is bound to the Wi-Fi network.
 
 ```
-app/src/main/java/com/maxkendall/speakercast/
+core/src/main/java/com/maxkendall/speakercast/
   audio/    FLAC encoder, WAV, ADTS, stream formats, silence keep-alive      (pure Kotlin)
   stream/   ring buffer, HTTP request parser, streaming HTTP server          (pure Kotlin)
   sonos/    SOAP, DIDL, SSDP, device description, topology, control client   (pure Kotlin)
+
+app/src/main/java/com/maxkendall/speakercast/
   cast/     capture, AAC encoder, cast session, foreground service,
             Wi-Fi monitor, speaker discovery, preferences                    (Android)
   tile/     Quick Settings tile
@@ -126,7 +128,7 @@ Play Store phone screenshots are rendered from the real `MainScreen` composables
 ./gradlew storeScreenshots      # 1080x2400 PNGs -> ../speakercast-store/screenshots/
 ```
 
-Use `-Pspeakercast.storeDir=/path` for another destination. Those tests are skipped by `./gradlew test`.
+Use `-Pspeakercast.storeDir=/path` for another destination. Those tests are skipped by `./gradlew :core:test`.
 
 ## Testing without a speaker
 
