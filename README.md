@@ -54,7 +54,7 @@ Requirements:
 - `local.properties` with `sdk.dir=/path/to/Android/Sdk`, or `ANDROID_HOME`
 
 ```bash
-./gradlew test              # JVM unit tests, no device needed
+./gradlew testDebugUnitTest # JVM unit tests, no device needed
 ./gradlew assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew bundleRelease     # app/build/outputs/bundle/release/app-release.aab
 ```
@@ -132,7 +132,7 @@ Play Store phone screenshots are rendered from the real `MainScreen` composables
 ./gradlew storeScreenshots      # 1080x2400 PNGs -> ../speakercast-store/screenshots/
 ```
 
-Use `-Pspeakercast.storeDir=/path` for another destination. Those tests are skipped by `./gradlew test`.
+Use `-Pspeakercast.storeDir=/path` for another destination. Those tests are skipped by `./gradlew testDebugUnitTest`.
 
 ## Testing without a speaker
 
