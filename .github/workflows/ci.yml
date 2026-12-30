@@ -33,6 +33,9 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          # Cache cleanup starts a second Gradle daemon and cost 8s on the last main run.
+          cache-cleanup: never
 
       - name: Run unit tests
         run: ./gradlew test --stacktrace
