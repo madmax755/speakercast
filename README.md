@@ -54,7 +54,7 @@ Requirements:
 - `local.properties` with `sdk.dir=/path/to/Android/Sdk`, or `ANDROID_HOME`
 
 ```bash
-./gradlew test              # JVM unit tests, no device needed
+./gradlew testDebugUnitTest # JVM unit tests, no device needed
 ./gradlew assembleDebug     # app/build/outputs/apk/debug/app-debug.apk
 ./gradlew bundleRelease     # app/build/outputs/bundle/release/app-release.aab
 ```
@@ -64,7 +64,11 @@ Requirements:
 Signing material is never stored in this repository. The release build reads a properties file from **outside** the repo, by default `../sonos-cast-keys/freecast-upload.properties` relative to the repository root. Override it with:
 
 ```bash
-./gradlew bundleRelease -Pspeakercast.keystoreProperties=/absolute/path/to/file.properties
+./gradlew :app:bundleRelease --no-daemon --max-workers=2 \
+  -Dorg.gradle.jvmargs='-Xmx1280m -XX:MaxMetaspaceSize=512m -Dfile.encoding=UTF-8' \
+  -Pkotlin.compiler.execution.strategy=in-process \
+  -Pspeakercast.keystoreProperties=/absolute/path/to/file.properties
+./gradlew --stop
 ```
 
 Placeholder format:
@@ -79,6 +83,8 @@ keyPassword=YOUR_KEY_PASSWORD
 If that file is missing, the release bundle or APK is still built but left unsigned. `*.jks`, `*.keystore`, `keystore.properties`, and `*-upload.properties` are git-ignored.
 
 The release build is minified with R8. `app/proguard-rules.pro` only keeps line numbers.
+
+The release AAB includes native symbols under `BUNDLE-METADATA/com.android.tools.build.debugsymbols/` for Google Play. AndroidX ships `libandroidx.graphics.path.so` already stripped. Its fallback metadata preserves the shipped ELF's build ID and exported `JNI_OnLoad` symbol for each ABI. The dependency has no local function symbols or source-line information to recover. The fallback needs no NDK and stays in bundle metadata, outside the APK modules.
 
 ## Architecture
 
@@ -126,7 +132,7 @@ Play Store phone screenshots are rendered from the real `MainScreen` composables
 ./gradlew storeScreenshots      # 1080x2400 PNGs -> ../speakercast-store/screenshots/
 ```
 
-Use `-Pspeakercast.storeDir=/path` for another destination. Those tests are skipped by `./gradlew test`.
+Use `-Pspeakercast.storeDir=/path` for another destination. Those tests are skipped by `./gradlew testDebugUnitTest`.
 
 ## Testing without a speaker
 

@@ -1,3 +1,4 @@
+import com.android.build.gradle.internal.tasks.ExtractNativeDebugMetadataTask
 import java.util.Properties
 
 plugins {
@@ -32,8 +33,8 @@ android {
         applicationId = "com.maxkendall.speakercast"
         minSdk = 29
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
     }
 
     signingConfigs {
@@ -49,6 +50,7 @@ android {
 
     buildTypes {
         release {
+            ndk { debugSymbolLevel = "SYMBOL_TABLE" }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -86,6 +88,27 @@ android {
     lint {
         checkReleaseBuilds = false
         abortOnError = false
+    }
+}
+
+// AGP 8.13 skips graphics-path because the AAR has already been stripped. Add its
+// remaining dynamic symbols to AGP's metadata output before bundle packaging/signing.
+tasks.withType<ExtractNativeDebugMetadataTask>().configureEach {
+    if (name == "extractReleaseNativeSymbolTables") {
+        doLast {
+            val extraction = this as ExtractNativeDebugMetadataTask
+            val libraries = extraction.strippedNativeLibs.get().asFile
+            val symbols = extraction.outputDir.get().asFile
+            libraries.walkTopDown()
+                .filter { it.isFile && it.name == "libandroidx.graphics.path.so" }
+                .forEach { library ->
+                    val destination = symbols.resolve("${library.parentFile.name}/${library.name}.sym")
+                    if (!destination.exists()) {
+                        // Keep the exact ELF and build ID. No NDK tools are required for this copy.
+                        library.copyTo(destination)
+                    }
+                }
+        }
     }
 }
 
