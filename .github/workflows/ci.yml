@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'fastlane/**'
+      - 'LICENSE'
 
 permissions:
   contents: read
@@ -29,9 +34,11 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: never
 
       - name: Run core unit tests
-        run: ./gradlew :core:test --parallel --stacktrace
+        run: ./gradlew :core:test --build-cache --parallel --stacktrace
 
   app:
     name: Compile app
@@ -58,6 +65,8 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: never
 
       - name: Compile debug sources
-        run: ./gradlew :app:compileDebugKotlin --parallel --stacktrace
+        run: ./gradlew :app:compileDebugKotlin --build-cache --parallel --stacktrace
