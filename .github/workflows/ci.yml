@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'fastlane/**'
+      - 'LICENSE'
 
 permissions:
   contents: read
@@ -29,10 +34,19 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [[ -d "$ANDROID_HOME/platforms/android-36" && -d "$ANDROID_HOME/build-tools/36.0.0" ]]; then
+            echo "platforms;android-36 and build-tools;36.0.0 are already installed"
+          else
+            "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-cleanup: never
 
       - name: Run unit tests
-        run: ./gradlew test --stacktrace
+        # `test` also compiles and runs the release variant. Unit tests do not
+        # exercise R8, and the debug suite already covers the same JVM tests.
+        run: ./gradlew testDebugUnitTest --build-cache --parallel --stacktrace
