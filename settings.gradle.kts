@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "Speakercast"
 include(":app")
+include(":core")
