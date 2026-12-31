@@ -1,0 +1,17 @@
+name: Feature request
+description: Suggest an improvement to Speakercast.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like Speakercast to do?
+      description: Describe the problem or idea.
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: How do you imagine it working?
+    validations:
+      required: false
