@@ -86,6 +86,22 @@ The release build is minified with R8. `app/proguard-rules.pro` only keeps line 
 
 The release AAB includes native symbols under `BUNDLE-METADATA/com.android.tools.build.debugsymbols/` for Google Play. AndroidX ships `libandroidx.graphics.path.so` already stripped. Its fallback metadata preserves the shipped ELF's build ID and exported `JNI_OnLoad` symbol for each ABI. The dependency has no local function symbols or source-line information to recover. The fallback needs no NDK and stays in bundle metadata, outside the APK modules.
 
+### Publish to Google Play internal testing
+
+1. Update `versionName` and `versionCode` in `app/build.gradle.kts`. Use an `X.Y.Z` version name and a version code higher than any previously uploaded to Play. Internal and alpha currently have version code 2.
+2. Merge the version bump to `main`. Push a stable tag such as `v1.0.2` on that commit. The tag must match `versionName` prefixed with `v`. Prerelease tags such as `v1.0.2-rc1` are ignored.
+3. Check the **Android release** workflow and the internal testing track in Play Console. The workflow verifies the signed AAB against the Speakercast upload certificate and commits it as a completed internal release. The signed AAB is also available in the workflow artifacts and attached to the tag's GitHub Release. If a GitHub Release needs to be created, it is created without changing the latest release. Existing assets are preserved.
+
+To publish from a branch, run **Android release** manually from the Actions tab and select the branch. The workflow uses the selected branch's Gradle version and retains the signed AAB as a workflow artifact. A version code already on Play will fail validation. If Play reports that the edit must be committed with `changesNotSentForReview`, check the release status in Play Console.
+
+The workflow requires these repository secrets:
+
+- `ANDROID_KEYSTORE_BASE64` containing the base64-encoded upload keystore
+- `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD` for that keystore
+- `PLAY_SERVICE_ACCOUNT_JSON` for a service account with access to the Google Play Developer API and permission to release to testing tracks for `com.maxkendall.speakercast`
+
+Run the mocked uploader tests with `python3 -m unittest discover -s tools -p test_play_internal_upload.py`.
+
 ## Architecture
 
 Native Android, Kotlin, and Jetpack Compose (Material 3). No third-party audio or Sonos SDK. The HTTP server, SSDP discovery, SOAP control, and FLAC encoder are implemented in this repository.

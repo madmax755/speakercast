@@ -1,0 +1,204 @@
+name: Android release
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: speakercast-play-internal
+  queue: max
+
+jobs:
+  android:
+    name: Release to Google Play internal testing
+    if: github.event_name == 'workflow_dispatch' || !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Validate Gradle release version
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          gradle_file=app/build.gradle.kts
+          name="$(sed -nE 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"([^"]+)"[[:space:]]*(\/\/.*)?$/\1/p' "$gradle_file")"
+          code="$(sed -nE 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*([0-9]+)[[:space:]]*(\/\/.*)?$/\1/p' "$gradle_file")"
+          if [[ -z "$name" || "$name" == *$'\n'* || ! "$code" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Expected one literal versionName and a positive integer versionCode in $gradle_file."
+            exit 1
+          fi
+          bundle="Speakercast-build-$code.aab"
+          if [[ -n "$RELEASE_TAG" ]]; then
+            if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ || "$RELEASE_TAG" != "v$name" ]]; then
+              echo "::error::Use a stable vX.Y.Z tag matching versionName in $gradle_file."
+              exit 1
+            fi
+            bundle="Speakercast-$name.aab"
+          fi
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
+
+      - name: Check release secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          missing=0
+          for secret in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD PLAY_SERVICE_ACCOUNT_JSON; do
+            if [[ -z "${!secret//[[:space:]]/}" ]]; then
+              echo "::error::Set the $secret repository secret."
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Install Android SDK packages
+        run: |
+          if [[ ! -d "$ANDROID_HOME/platforms/android-36" || ! -d "$ANDROID_HOME/build-tools/36.0.0" ]]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+              'platforms;android-36' 'build-tools;36.0.0'
+          fi
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-disabled: true
+
+      - name: Build and verify signed AAB
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          BUNDLE: ${{ steps.version.outputs.bundle }}
+        run: |
+          set -euo pipefail
+          umask 077
+          signing_dir="$RUNNER_TEMP/speakercast-signing"
+          mkdir "$signing_dir"
+          trap 'rm -rf -- "$signing_dir"' EXIT
+          keystore="$signing_dir/upload.jks"
+          properties="$signing_dir/upload.properties"
+          python3 - "$keystore" "$properties" <<'PY'
+          import base64
+          import binascii
+          import os
+          from pathlib import Path
+          import sys
+
+          keystore, properties = map(Path, sys.argv[1:])
+          try:
+              decoded = base64.b64decode(
+                  "".join(os.environ["ANDROID_KEYSTORE_BASE64"].split()), validate=True
+              )
+          except (binascii.Error, ValueError):
+              sys.exit("::error::ANDROID_KEYSTORE_BASE64 must contain a base64-encoded keystore.")
+          keystore.write_bytes(decoded)
+
+          values = {
+              "storeFile": str(keystore),
+              "storePassword": os.environ["ANDROID_KEYSTORE_PASSWORD"],
+              "keyAlias": os.environ["ANDROID_KEY_ALIAS"],
+              "keyPassword": os.environ["ANDROID_KEY_PASSWORD"],
+          }
+          with properties.open("w", encoding="ascii") as stream:
+              for key, value in values.items():
+                  # Preserve whitespace, backslashes and Unicode in java.util.Properties.
+                  units = value.encode("utf-16-be", errors="surrogatepass")
+                  escaped = "".join(f"\\u{units[i:i + 2].hex()}" for i in range(0, len(units), 2))
+                  stream.write(f"{key}={escaped}\n")
+          PY
+
+          if ! keytool -exportcert -keystore "$keystore" -storepass:env ANDROID_KEYSTORE_PASSWORD \
+            -alias "$ANDROID_KEY_ALIAS" -file "$signing_dir/upload.der" >/dev/null 2>&1; then
+            echo "::error::Could not read the upload certificate from the configured keystore and alias."
+            exit 1
+          fi
+          subject="$(openssl x509 -inform DER -in "$signing_dir/upload.der" -noout -subject -nameopt RFC2253)"
+          if [[ "$subject" =~ (^subject=|,)[Cc][Nn]=[Aa]ndroid\ [Dd]ebug(,|$) ]]; then
+            echo "::error::The configured certificate is an Android debug certificate."
+            exit 1
+          fi
+          fingerprint="$(sha256sum "$signing_dir/upload.der" | cut -d ' ' -f 1)"
+          if [[ "$fingerprint" != '3642a61c08cf70be2bbb27ca85d2037dcfe21fac6908994726194b535683beed' ]]; then
+            echo "::error::The configured certificate does not match the Speakercast Play upload certificate."
+            exit 1
+          fi
+
+          env -u ANDROID_KEYSTORE_BASE64 -u ANDROID_KEYSTORE_PASSWORD -u ANDROID_KEY_ALIAS \
+            -u ANDROID_KEY_PASSWORD ./gradlew :app:bundleRelease --no-daemon \
+            "-Pspeakercast.keystoreProperties=$properties"
+
+          built_bundle=app/build/outputs/bundle/release/app-release.aab
+          # Strict verification rejects unsigned entries and entries signed only by another alias.
+          if ! verification="$(LC_ALL=C.UTF-8 jarsigner -verify -strict -keystore "$keystore" \
+            -storepass:env ANDROID_KEYSTORE_PASSWORD "$built_bundle" "$ANDROID_KEY_ALIAS" 2>&1)" ||
+            ! grep -Fxq 'jar verified.' <<< "$verification"; then
+            echo "::error::The AAB did not pass signature verification against the Play upload certificate."
+            exit 1
+          fi
+          cp -- "$built_bundle" "$BUNDLE"
+
+      - name: Remove signing files
+        if: always()
+        run: rm -rf -- "$RUNNER_TEMP/speakercast-signing"
+
+      - name: Archive signed AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.bundle }}
+          path: ${{ steps.version.outputs.bundle }}
+          if-no-files-found: error
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+
+      - name: Install uploader dependencies
+        run: |
+          uv venv "$RUNNER_TEMP/play-uploader"
+          uv pip install --python "$RUNNER_TEMP/play-uploader/bin/python" 'google-auth[requests]==2.63.7'
+
+      - name: Publish to Google Play internal testing
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          BUNDLE: ${{ steps.version.outputs.bundle }}
+          VERSION_NAME: ${{ steps.version.outputs.name }}
+          VERSION_CODE: ${{ steps.version.outputs.code }}
+        run: |
+          "$RUNNER_TEMP/play-uploader/bin/python" tools/play_internal_upload.py \
+            -- "$BUNDLE" "$VERSION_NAME" "$VERSION_CODE"
+
+      - name: Attach AAB to GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          BUNDLE: ${{ steps.version.outputs.bundle }}
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" "$BUNDLE" --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$RELEASE_TAG" "$BUNDLE" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --generate-notes --latest=false --title "Speakercast ${RELEASE_TAG#v}"
+          fi

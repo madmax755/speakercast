@@ -18,6 +18,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  play-uploader:
+    name: Play uploader unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Run mocked uploader tests
+        run: python3 -m unittest discover -s tools -p test_play_internal_upload.py
+
   core:
     name: Core unit tests
     runs-on: ubuntu-latest
